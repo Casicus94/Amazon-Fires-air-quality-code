@@ -1,0 +1,35 @@
+# Code for "Amazonian Biomass Burning Drives Regional Air Pollution and Premature Mortality in South America"
+
+This repository contains the analysis code used to produce the results, figures, and tables in the manuscript. Data sources (satellite, reanalysis, model, and health/population datasets) are described in the Methods section of the manuscript; this repository contains code only, not the underlying input data, which are too large to host here (see manuscript Data Availability statement).
+
+## Before running anything
+
+All scripts and notebooks were developed on the authors' own machines/HPC cluster and contain **hardcoded absolute file paths** at the top of each file (input data locations, output directories). Before running any script, update these paths to point to your own local copies of the input datasets described in the Methods section.
+
+Required Python packages (non-exhaustive): `numpy`, `pandas`, `xarray`, `scipy`, `scikit-image`, `geopandas`, `shapely`, `cartopy`, `matplotlib`, `netCDF4`, `pyproj`, `xskillscore`. Fire hotspot regridding and country masking additionally require `cKDTree` (from `scipy.spatial`). Shell scripts require [CDO](https://code.mpimet.mpg.de/projects/cdo) (Climate Data Operators).
+
+## Structure
+
+### `fire_and_plume_analysis/`
+Core analysis pipeline, in roughly the order it is applied:
+
+- `Hotspots_to_netcdf.py` / `.ipynb` — grids raw VIIRS (Suomi NPP) active fire detections onto the CAMS spatial grid, producing daily gridded hotspot counts. This step is the main computational bottleneck (days to weeks on a full 2013-2023 domain) and was run on an HPC cluster via `jobs/job_slurm_hotspots.sh`.
+- `Only_Amazon_burn_fires.py` / `.ipynb` — filters gridded pollution/plume objects to retain only those with a clear Amazonian origin (>=50% of initial extent within the biogeographic Amazon boundary). Run via `jobs/job_slurm_fire_only_amazon.sh`.
+- `MPIC_tools.py` — shared utility library (country-code lookups via UNSD/GBD dictionaries, GBD region readers, and other helper functions) imported by several of the notebooks/scripts below.
+- `Diagnostics_Amazon_Objects.ipynb` — Lagrangian plume-tracking diagnostics: seasonal/interannual pollutant-hotspot correlations, plume arrival statistics, distance/direction analysis, and lead-lag composites (Figures 2-5).
+- `Animation_plumes.ipynb` — generates the plume-tracking animation/frames.
+- `Validation_stations_CAMS.ipynb` — evaluates CAMS and ACAG PM products against ground station observations.
+- `WRF_fire_amazon_SA.ipynb` — processes WRF-Chem sensitivity simulation output (baseline, no-Amazon-fires, no-South-America-fires) and isolates fire-attributable PM$_{2.5}$ contributions (Figure 6a-c).
+- `Test_model_diff_and_validate_WRF.ipynb` — WRF-Chem model evaluation against surface stations and ACAG.
+- `plot_WRF_Health.ipynb` / `plot_baseline_mortality.py` — combines WRF-Chem output with GBD mortality rates and SEDAC population data to estimate PM$_{2.5}$-attributable mortality at the gridcell and country level (Figure 6d-f, Table 1). Uses UNSD (not GBD) country codes to avoid mis-attributing small overseas territories (e.g., French Guiana) to their administering country; see the comment block in `MPIC_tools.py` for details.
+- `Tendencies_fires_from_csv.ipynb` / `Tendencies_fires_from_nc.ipynb` — computes per-hexagon and country-level linear trends in annual active fire detections, 2013-2023 (Figure 7).
+- `Fires_PAS_country.ipynb` — compares hotspot densities inside vs. outside protected areas by country (Figure S19).
+- `jobs/` — SLURM batch submission scripts for the two long-running steps above.
+
+### `acag_regridding/`
+Shell scripts (using CDO) for spatially subsetting and conservatively regridding the global ACAG PM$_{2.5}$ product to the South America domain and CAMS/WRF-Chem grid.
+
+## Notes
+
+- Notebook outputs (plots, large embedded images) have been cleared before upload to keep the repository lightweight; re-run cells to regenerate figures.
+- This code accompanies a specific manuscript submission and is provided for transparency and reproducibility rather than as a general-purpose package.

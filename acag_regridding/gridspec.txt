@@ -1,0 +1,7 @@
+gridtype  = lonlat
+xsize     = 624
+ysize     = 1043
+xfirst    = -82.71431
+xinc      = 0.081
+yfirst    = -56.607803
+yinc      = 0.044605
