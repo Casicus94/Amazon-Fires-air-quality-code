@@ -24,6 +24,10 @@ Core analysis pipeline, in roughly the order it is applied:
 - `plot_WRF_Health.ipynb` / `plot_baseline_mortality.py` — combines WRF-Chem output with GBD mortality rates and SEDAC population data to estimate PM$_{2.5}$-attributable mortality at the gridcell and country level (Figure 6d-f, Table 1). Uses UNSD (not GBD) country codes to avoid mis-attributing small overseas territories (e.g., French Guiana) to their administering country; see the comment block in `MPIC_tools.py` for details.
 - `Tendencies_fires_from_csv.ipynb` / `Tendencies_fires_from_nc.ipynb` — computes per-hexagon and country-level linear trends in annual active fire detections, 2013-2023 (Figure 7).
 - `Fires_PAS_country.ipynb` — compares hotspot densities inside vs. outside protected areas by country (Figure S19).
+- `validation_CAMS_mean_metrics.py` / `validation_WRF_ACAG_mean_metrics.py` — standalone versions of the station evaluations; print per-station metrics and the means (mean RMSE, mean Spearman rho) for CAMS, WRF-Chem and ACAG.
+- `fire_trend_checks.py` — independent check of the fire-trend regressions (country totals and per-hexagon slopes) behind the fire-trend figure.
+- `mortality_figures_corrected.py` — regenerates the main mortality figure (Fig. 7) and the SI per-capita map from the corrected `mort_NCD+LRI.nc`, with UNSD country masks.
+- `maintenance/` — helper scripts used during the revision (path remapping, figure-label patching, running a figure notebook with output redirected to a scratch directory).
 - `jobs/` — SLURM batch submission scripts for the two long-running steps above.
 
 ### `acag_regridding/`
