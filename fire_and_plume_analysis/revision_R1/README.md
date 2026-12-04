@@ -1,0 +1,9 @@
+# Revision R1 (ACP, Reviewer 1) — analysis scripts
+
+No new simulations; all use existing WRF-Chem output, ACAG, GBD/FUSION mortality file and the FIRMS hotspot grid.
+
+- `hotspot_stats_R1.py` — share of VIIRS hotspots inside/outside the Amazon per season (Fig. 1 comment) and annual Amazon totals relative to 2020 (representativeness of 2020). Output `Figures_paper/R1_hotspot_stats_{seasonal,annual}.csv`.
+- `health_sensitivity_R1.py` — (A) proportional (published) vs non-linear "subtraction" mortality using the FUSION AF curve recovered from `mort_NCD+LRI.nc`; (B) COVID-19: urban exposure +5/10/20 %; (D) scaling of avoided deaths with annual Amazon hotspots. Output `Figures_paper/R1_health_sensitivity*.csv`.
+- `check_table1_linear_ratio_R1.py` — verifies that Table 1 = baseline mortality × WRF PM ratio, cell by cell.
+- `wrf_validation_without_halving_R1.py` — WRF-Chem monthly validation without the `/2` factor present in the validation notebook (see note in the response file).
+- `../maintenance/doi_audit.py` — checks all cited DOIs against Crossref.
