@@ -7,3 +7,5 @@ No new simulations; all use existing WRF-Chem output, ACAG, GBD/FUSION mortality
 - `check_table1_linear_ratio_R1.py` — verifies that Table 1 = baseline mortality × WRF PM ratio, cell by cell.
 - `wrf_validation_without_halving_R1.py` — WRF-Chem monthly validation without the `/2` factor present in the validation notebook (see note in the response file).
 - `../maintenance/doi_audit.py` — checks all cited DOIs against Crossref.
+- `plume_vs_wrf_R1.py` — Major comment 3: conditional (Fig. 2) vs frequency-weighted plume PM2.5, number of plume days, and spatial correlation with the WRF-Chem Amazon-fire contribution (2020). Outputs `Figures_paper/R1_plume_vs_wrf_stats.csv` and the SI figure `Figures_paper/Plume_conditional_vs_weighted.jpg` (Fig. S29).
+- `city_bias_uncertainty_R1.py` — avoided deaths when cells within 50 km of the 8 PM2.5 cities are corrected with the ACAG and WRF-Chem (after /2) monthly NMB; bounds for the WRF bias in fire vs non-fire PM. Output `Figures_paper/R1_city_bias_uncertainty.csv`.
