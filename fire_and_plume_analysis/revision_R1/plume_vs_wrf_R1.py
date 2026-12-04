@@ -89,20 +89,23 @@ df.to_csv(R + 'Figures_paper/R1_plume_vs_wrf_stats.csv', index=False)
 
 # ---------------- figure: JJA/SON conditional vs freq-weighted vs N days, and 2020 vs WRF
 geoms = gpd.read_file(R + 'Amazonas.shp').geometry
-fig, axs = plt.subplots(2, 4, figsize=(16, 9), subplot_kw={'projection': ccrs.PlateCarree()})
+plt.rcParams.update({'font.size': 13})
+fig, axs = plt.subplots(2, 4, figsize=(18, 13), subplot_kw={'projection': ccrs.PlateCarree()})
+plt.subplots_adjust(wspace=0.08, hspace=0.12)
 panels = [(season_out['JJA'][1], '(a) JJA, conditional mean', 'Reds', (0, 60)),
-          (season_out['JJA'][2], '(b) JJA, frequency-weighted mean', 'Reds', (0, 20)),
-          (season_out['JJA'][0], '(c) JJA, number of plume days', 'viridis', (0, 400)),
-          (fw, '(d) 2020, frequency-weighted plume PM$_{2.5}$', 'Reds', (0, 20)),
+          (season_out['JJA'][2], '(b) JJA, freq.-weighted mean', 'Reds', (0, 20)),
+          (season_out['JJA'][0], '(c) JJA, plume days', 'viridis', (0, 400)),
+          (fw, '(d) 2020, freq.-weighted plume', 'Reds', (0, 20)),
           (season_out['SON'][1], '(e) SON, conditional mean', 'Reds', (0, 60)),
-          (season_out['SON'][2], '(f) SON, frequency-weighted mean', 'Reds', (0, 20)),
-          (season_out['SON'][0], '(g) SON, number of plume days', 'viridis', (0, 400)),
-          (am_g, '(h) 2020, WRF-Chem Amazon-fire PM$_{2.5}$', 'Reds', (0, 40))]
+          (season_out['SON'][2], '(f) SON, freq.-weighted mean', 'Reds', (0, 20)),
+          (season_out['SON'][0], '(g) SON, plume days', 'viridis', (0, 400)),
+          (am_g, '(h) 2020, WRF-Chem Amazon fires', 'Reds', (0, 40))]
 for ax, (f, t, cm, (vmin, vmax)) in zip(axs.ravel(), panels):
     im = ax.pcolormesh(f.longitude, f.latitude, f.where(f > 0), cmap=cm, vmin=vmin, vmax=vmax, transform=ccrs.PlateCarree())
     ax.add_feature(cfeature.COASTLINE, lw=0.5); ax.add_feature(cfeature.BORDERS, lw=0.3)
     ax.add_geometries(geoms, ccrs.PlateCarree(), edgecolor='darkcyan', facecolor='none', lw=1)
-    ax.set_extent([-85, -32, -56, 14]); ax.set_title(t, fontsize=10, loc='left')
-    plt.colorbar(im, ax=ax, shrink=0.7, label='PM$_{2.5}$ (µg m$^{-3}$)' if 'days' not in t else 'days')
+    ax.set_extent([-85, -32, -56, 14]); ax.set_title(t, fontsize=14, loc='left')
+    cb = plt.colorbar(im, ax=ax, orientation='horizontal', shrink=0.85, pad=0.03, aspect=25)
+    cb.set_label('PM$_{2.5}$ (µg m$^{-3}$)' if 'days' not in t else 'Plume days', fontsize=13); cb.ax.tick_params(labelsize=12)
 plt.savefig(R + 'Figures_paper/Plume_conditional_vs_weighted.jpg', dpi=250, bbox_inches='tight')
 print('saved figure')
