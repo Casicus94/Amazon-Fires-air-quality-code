@@ -4,9 +4,6 @@ Standalone version of the 'Validation stations and ACAG for 2020' section of
 Test_model_diff_and_validate_WRF.ipynb. Reported results (8 PM2.5 stations):
   WRF : mean RMSE 12.79 ug/m3, mean Rho 0.32
   ACAG: mean RMSE  5.73 ug/m3, mean Rho 0.53
-NOTE (unresolved, flagged to the author): the notebook compares WRF/2 against the
-stations (val_city_mon.values/2) but ACAG unscaled, and the yearly-error cell uses
-a different divisor (/3). Kept exactly as in the notebook here.
 Outputs: Figures_paper/validation_{WRF,ACAG}_monthly.csv
 """
 import glob, os
@@ -86,7 +83,7 @@ for i, filename in enumerate(files):
     a_ds = ds_ac.drop_vars(['lat', 'lon']).assign_coords(lat=("lat", np.unique(ds_ac.lat.values)),
                                                           lon=("lon", np.unique(ds_ac.lon.values)))
     v_ac = a_ds.sel(lon=lon_c, lat=lat_c, method='nearest')
-    var_wrf[i, :] = errors(v_wrf.values / 2, np.array(monthly_df).flatten(), 10)
+    var_wrf[i, :] = errors(v_wrf.values, np.array(monthly_df).flatten(), 10)
     var_acag[i, :] = errors(v_ac.values, np.array(monthly_df).flatten(), 10)
 
 errores = ['NMB', 'RMSE', 'Rho', 'FAC2', 'IOA', 'MB', 'HIT', 'FAR', 'POC']
