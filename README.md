@@ -28,6 +28,7 @@ Core analysis pipeline, in roughly the order it is applied:
 - `validation_CAMS_mean_metrics.py` / `validation_WRF_ACAG_mean_metrics.py` — standalone versions of the station evaluations; print per-station metrics and the means (mean RMSE, mean Spearman rho) for CAMS, WRF-Chem and ACAG.
 - `fire_trend_checks.py` — independent check of the fire-trend regressions (country totals and per-hexagon slopes) behind the fire-trend figure.
 - `mortality_figures_corrected.py` — regenerates the main mortality figure (Fig. 7) and the SI per-capita map from the corrected `mort_NCD+LRI.nc`, with UNSD country masks.
+- `revision_R1/` and `revision_R2/` — analysis scripts added in response to Reviewers 1 and 2 (sensitivity tests of the mortality estimate, frequency-weighted plume maps, composites with bootstrap intervals, city increase on plume days, Mann–Kendall/FDR fire changes); each folder has its own README.
 - `maintenance/` — helper scripts used during the revision (path remapping, figure-label patching, running a figure notebook with output redirected to a scratch directory).
 - `jobs/` — SLURM batch submission scripts for the long-running steps (the hotspot job refers to the earlier, removed version of the gridding).
 
