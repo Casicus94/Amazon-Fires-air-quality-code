@@ -4,7 +4,7 @@ No new simulations; all use the CAMS plume label files, the station data, the ex
 
 Plume maps (Fig. 2, Figs. S12–S18)
 - `plume_fields_freq_weighted_R2.py` — conditional and frequency-weighted plume fields (seasonal, yearly, 2013–2023) and number of plume days from `filtered_labels_<var>_onset_in_amazon.nc`. Output `Processed_R2/plume_fields_<var>.nc`.
-- `plot_plume_maps_freq_weighted_R2.py` — new Fig. 2 (`Seas_pm2p5_freqw.jpg`), Figs. S12–S16 and S18 (`*_freqw.jpg`), Fig. S17 (`Plume_conditional_vs_weighted_R2.jpg`: conditional mean, plume days, and comparison of the frequency-weighted plume PM2.5 with the WRF-Chem Amazonian-fire contribution of 2020; panel l compares the 2013–2023 plume mean with the 2020 WRF-Chem field, i.e. spatial patterns only), and `R2_plume_maps_stats.csv`.
+- `plot_plume_maps_freq_weighted_R2.py` — new Fig. 2 (`Seas_pm2p5_freqw.jpg`), Figs. S12–S16 and S18 (`*_freqw.jpg`), Fig. S17 (`Plume_conditional_vs_weighted_R2.jpg`: conditional mean, plume days, and comparison of the frequency-weighted plume PM2.5 with the WRF-Chem Amazonian-fire contribution of 2020; panel l compares the 2013–2023 plume mean with the 2020 WRF-Chem field, i.e. spatial patterns only; WRF-Chem was run only for 2020), and `R2_plume_maps_stats.csv`.
 
 Composites (Fig. 5)
 - `plot_fig5_composites_R2.py` — plume-mean composites around the arrival, 24-h running mean, bootstrap 95 % interval over plumes (5000 resamples), drawn where n ≥ 2. Output `Composites_plume_arrival_R2.jpg`.
