@@ -1,93 +1,57 @@
+"""Grid VIIRS S-NPP 375 m active-fire detections (NASA FIRMS archive CSV) to the daily 0.75-degree
+CAMS grid used in the study (latitude -56..14.5, longitude -85..-32.5, 95 x 71 cells).
+
+Output: NetCDF with variable 'Hotspots' = number of detections per grid cell and day (2013-2023).
+Each detection is assigned to the nearest grid-cell centre.
+
+This replaces the earlier version of this script, which looped over the detections of each year
+but took their coordinates from the first rows of the whole 2013-2023 archive (lat[i], lon[i] with
+i counted within the year). Daily totals were therefore correct, but the positions were correct
+only for 2013. The paper uses the corrected grid (Hotspots_count_2013-2023_South_America_FIRMS.nc).
+
+Usage:
+  python3 Hotspots_to_netcdf.py fire_archive_SV-C2_XXXX.csv output.nc [--types 0,1,2,3]
+  --types: FIRMS detection types to keep (0 vegetation fire, 1 active volcano, 2 other static
+           land source, 3 offshore). Default: all types.
+"""
+import argparse
+import numpy as np
 import pandas as pd
 import xarray as xr
-import numpy as np
-import pdb
-from scipy.spatial import cKDTree
-import os
 
-def create_empty_xr(ds):
-    return xr.zeros_like(ds)
-
-def create_empty_xr_year(ds, year):
-    # Create a subset of the dataset for the specific year
-    year_start = pd.Timestamp(f'{year}-01-01')
-    year_end = pd.Timestamp(f'{year}-12-31')
-    ds_year = ds.sel(date=slice(year_start, year_end))
-    return xr.zeros_like(ds_year)
-    
-def find_closest(df, lat, lon): 
-    dist = (df['latitude'] - lat).abs() + (df['longitude'] - lon).abs()
-    return df.loc[dist.idxmin()]
-
-def count_hotspots(ds, fecha, lat, lon, year):
-    ds_year = create_empty_xr_year(ds, year)
-    # Prepare the dataset
-    nc_data = ds_year.copy()
-    nc_data  = nc_data.groupby(nc_data.date.dt.strftime('%Y-%m-%d')).mean()
-    nc_data['strftime'] = pd.to_datetime(nc_data.strftime.values)
-    borrar_dataframe = nc_data.to_dataframe()
-    borrar_dataframe = borrar_dataframe.reset_index(level=[0,1]).reset_index()
-    fechas = pd.to_datetime(fecha)  # Ensure 'fechas' are in datetime format
-    fechas_year = fechas[fechas.year == year]
-    unique_dates = np.unique(fechas_year)
-    for i,fecha in enumerate(fechas_year):
-        if i % 2000 == 0:
-            print('Number: '+str(i)+' of '+str(len(fechas_year)))
-        cor_cerca = find_closest(borrar_dataframe,lat[i],lon[i])
-        valor = borrar_dataframe[(borrar_dataframe['strftime'] == fecha) & 
-                                 (borrar_dataframe['latitude'] == cor_cerca.latitude) & 
-                                 (borrar_dataframe['longitude'] == cor_cerca.longitude)]
-        borrar_dataframe.loc[valor.index,'pm2p5'] += 1
-    
-    borrar_dataframe = borrar_dataframe.rename({'strftime':'time'}, axis = 1)
-    borrar_dataframe = borrar_dataframe.rename({'pm2p5':'Hotspots'}, axis = 1)
-    ds = borrar_dataframe.set_index(['time', 'latitude', 'longitude']).to_xarray()
-    ds.to_netcdf(f'{path}Hotspots_count_{year}_India.nc')
-    return ds
-
-def merge_yearly_files(path, start_year, end_year):
-    files = [f'{path}Hotspots_count_{year}_India.nc' for year in range(start_year, end_year + 1)]
-    datasets = [xr.open_dataset(file) for file in files if os.path.exists(file)]
-    
-    if datasets:
-        combined_ds = xr.concat(datasets, dim='time')
-        combined_ds.to_netcdf(f'{path}Hotspots_count_2013-2023_India_combined.nc')
-        print('Merged all yearly files into a single NetCDF file.')
-    else:
-        print('No yearly files found to merge.')
+LAT0, LON0, STEP, NLAT, NLON = -56.0, -85.0, 0.75, 95, 71
+T0, T1 = pd.Timestamp('2013-01-01'), pd.Timestamp('2023-12-31')
 
 
-#path = '/Volumes/CasiSSD/Postdoc_MSCA-Bridge/Fires_Amazon/Fire_Amazon/'
-path = '/Volumes/CasiSSD/Postdoc_MSCA-Bridge/Fires_Amazon/India_fires/'
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('csv'); ap.add_argument('out')
+    ap.add_argument('--types', default='0,1,2,3')
+    a = ap.parse_args()
+    keep = [int(t) for t in a.types.split(',')]
 
-print('-------> Reading fires csv')
-#df = pd.read_csv(f'{path}Fires_south_america/fire_archive_SV-C2_508148.csv', parse_dates = True, index_col = 5)
-df = pd.read_csv(f'{path}fire_archive_SV-C2_550706.csv', parse_dates = True, index_col = 5)
-df = df.loc['2013-01-01':'2023-12-31']
-df = df.reset_index()
-#df = df.where((df.bright_t31>310)&(df.confidence>0)).dropna()
-#df = df.where(df.bright_t31>=290).dropna()
-fechas = df['acq_date'].values
-lon = df['longitude'].values
-lat = df['latitude'].values
+    times = pd.date_range(T0, T1)
+    out = np.zeros((len(times), NLAT, NLON), np.float32)
+    cols = ['latitude', 'longitude', 'acq_date', 'type']
+    for df in pd.read_csv(a.csv, usecols=cols, chunksize=2_000_000):
+        df = df[df['type'].isin(keep)]
+        t = (pd.to_datetime(df['acq_date']) - T0).dt.days.values
+        # every array below is built from the same rows of the same chunk, so the date and
+        # the position of each detection always belong together
+        iy = np.floor((df['latitude'].values - LAT0) / STEP + 0.5).astype(int)
+        ix = np.floor((df['longitude'].values - LON0) / STEP + 0.5).astype(int)
+        ok = (t >= 0) & (t < len(times)) & (iy >= 0) & (iy < NLAT) & (ix >= 0) & (ix < NLON)
+        np.add.at(out, (t[ok], iy[ok], ix[ok]), 1)
 
-#pm2p5 = xr.open_dataset(f'{path}labels_2013-01-01-2023-12-31_pm2p5_90_40_20.nc')
-pm2p5 = xr.open_dataset(f'{path}labels_2013-01-01-2023-12-31_pm2p5_97_10_India.nc')
-pm2p5 = pm2p5.rename({'valid_time':'time'})
-pm2p5.coords['date'] = pm2p5['time'].dt.floor('D')
+    da = xr.DataArray(out, dims=('time', 'latitude', 'longitude'), name='Hotspots',
+                      coords={'time': times,
+                              'latitude': (LAT0 + STEP * np.arange(NLAT)).astype('float32'),
+                              'longitude': (LON0 + STEP * np.arange(NLON)).astype('float32')})
+    da.attrs['long_name'] = 'VIIRS S-NPP 375 m active-fire detections per grid cell and day'
+    da.to_dataset().to_netcdf(a.out)
+    s = da.sum(['latitude', 'longitude']).to_series()
+    print('annual totals:', s.groupby(s.index.year).sum().astype(int).to_dict())
 
-tmp = pm2p5.groupby('date').mean()
 
-ds = tmp
-
-# Process data year by year
-for year in range(2013, 2024):
-    file_path = f'{path}Hotspots_count_{year}_India.nc'
-    print(f'-------> Working on year: {year}')
-    if not os.path.exists(file_path):
-        count_hotspots(ds, fechas, lat, lon, year)
-    else:
-        print(f'File for year {year} already exists, skipping.')
-
-# Merge all yearly files into one
-merge_yearly_files(path, 2013, 2023)
+if __name__ == '__main__':
+    main()
