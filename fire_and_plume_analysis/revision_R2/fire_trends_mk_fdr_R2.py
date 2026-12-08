@@ -159,7 +159,7 @@ axm.scatter(s.lon, s.lat, s=3, c='k', transform=ccrs.PlateCarree(), zorder=5)
 axm.add_geometries(amazon.geometry, ccrs.PlateCarree(), edgecolor='darkcyan', facecolor='none', linewidth=1.8,
                    zorder=8)   # Amazon outline drawn above the hexagons
 axm.set_extent([X0, X1, Y0, Y1])
-gl = axm.gridlines(draw_labels=True, linewidth=0.7, color='gray', alpha=0.6, linestyle=':', zorder=11)
+gl = axm.gridlines(draw_labels=True, linewidth=0.3, color='grey', alpha=0.3, linestyle=':', zorder=11)  # very faint grid
 gl.top_labels = False; gl.right_labels = False
 axm.set_title('(a) Fire trend (per hexagon)', loc='left')
 cb = plt.colorbar(hb, ax=axm, shrink=0.8, pad=0.05, orientation='horizontal', extend='both')

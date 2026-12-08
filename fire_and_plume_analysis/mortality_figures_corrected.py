@@ -31,8 +31,9 @@ path = '/Volumes/CasiSSD/Postdoc_MSCA-Bridge/Fires_Amazon/Fire_Amazon/'
 out_dir = f'{path}Figures_paper/'
 geoms = gpd.read_file(f'{path}Amazonas.shp').geometry
 
+SCALE = 0.5   # same processing of the stored WRF-Chem fields as in the station evaluation (Fig. S10) and Figs. S9, S11
 def fix_wrf(ds):
-    wrf = ds.PM2_5_DRY.loc['2020-01-01':'2020-12-31']
+    wrf = SCALE * ds.PM2_5_DRY.loc['2020-01-01':'2020-12-31']
     fixed = wrf.rename({"XTIME": "time", "south_north": "lat", "west_east": "lon"})
     return fixed.assign_coords({"lat": (("lat", "lon"), wrf["XLAT"].values),
                                 "lon": (("lat", "lon"), wrf["XLONG"].values)})
@@ -87,9 +88,15 @@ fig = plt.figure(figsize=(14, 10))
 gs = GridSpec(2, 3, figure=fig, left=0.05, right=0.95, bottom=0.08, top=0.93, hspace=0.15, wspace=0.12)
 ax = [fig.add_subplot(gs[r, c], projection=proj) for r in (0, 1) for c in (0, 1, 2)]
 kw = dict(transform=proj, x="XLONG", y="XLAT", extend='max', add_colorbar=False)
-im1 = f_act[0].plot(ax=ax[0], levels=np.arange(0, 120.1, 2.5), cmap=cmap_pm, **kw)
-im2 = (f_act[0] - nf_ama[0]).plot(ax=ax[1], levels=np.arange(0, 100.1, 2.5), cmap=cmap_h, **kw)
-im3 = (f_act[0] - nf_sa[0]).plot(ax=ax[2], levels=np.arange(0, 100.1, 2.5), cmap=cmap_h, **kw)
+# non-linear levels, one colour per interval, so that both the low values away from the fires and the maxima are
+# resolved (land: reference median 8, p90 19, p99 33; contributions median 1-3, p90 12-14, p99 28-30 ug m-3)
+lv_ref = [0, 2, 4, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50]
+lv_fire = [0, 0.25, 0.5, 1, 2, 3, 4, 6, 8, 10, 15, 20, 30, 40]
+im1 = f_act[0].plot(ax=ax[0], levels=lv_ref, cmap=cmap_pm, **kw)
+im2 = (f_act[0] - nf_ama[0]).plot(ax=ax[1], levels=lv_fire, cmap=cmap_h, **kw)
+im3 = (f_act[0] - nf_sa[0]).plot(ax=ax[2], levels=lv_fire, cmap=cmap_h, **kw)
+for a in ax[:3]:
+    a.add_feature(cfeature.OCEAN, facecolor='w', zorder=1)   # sea-salt PM over the ocean is not discussed
 cf4 = ax[3].contourf(lon, lat, mort_qa, norm=nrm(lv_g), levels=lv_g, cmap=cmap, transform=proj, extend='max')
 cf5 = ax[4].contourf(lon, lat, mort_ave, norm=nrm(lv_c), levels=lv_c, cmap=cmap, transform=proj, extend='max')
 cf6 = ax[5].contourf(lon, lat, mort_pw, norm=nrm(lv_p), levels=lv_p, cmap=cmap, transform=proj, extend='max')
@@ -97,7 +104,7 @@ for a in ax:
     a.add_feature(cfeature.COASTLINE, alpha=0.7); a.add_feature(cfeature.BORDERS, alpha=0.7)
     a.add_feature(cfeature.STATES, alpha=0.3)
     a.add_geometries(geoms, proj, edgecolor='darkcyan', facecolor='none', linewidth=1.5)
-    gl = a.gridlines(draw_labels=True, linewidth=0.4, linestyle='--', alpha=0.5)
+    gl = a.gridlines(draw_labels=True, linewidth=0.3, color='grey', linestyle=':', alpha=0.3)   # very faint grid
     gl.top_labels = False; gl.right_labels = False
     gl.xlabel_style = {'size': 10}; gl.ylabel_style = {'size': 10}
 for a, t in zip(ax, ['(a) PM$_{2.5}$ Annual Mean (2020)', '(b) Contribution from Amazonian Fires',
@@ -114,7 +121,7 @@ fig2 = plt.figure(figsize=(7, 8)); a = plt.subplot(1, 1, 1, projection=proj)
 cf = a.contourf(lon, lat, mort_pc, norm=nrm(lv), levels=lv, cmap=cmap, transform=proj, extend='max')
 a.add_feature(cfeature.COASTLINE, alpha=0.6); a.add_feature(cfeature.BORDERS, alpha=0.6, linewidth=1)
 a.add_geometries(geoms, proj, edgecolor='darkcyan', facecolor='none', linewidth=1.5)
-gl = a.gridlines(draw_labels=True, linewidth=0.4, linestyle='--', alpha=0.5); gl.top_labels = False; gl.right_labels = False
+gl = a.gridlines(draw_labels=True, linewidth=0.3, color='grey', linestyle=':', alpha=0.3); gl.top_labels = False; gl.right_labels = False
 a.set_title('PM$_{2.5}$-attributable mortality per capita', fontsize=13)
 cb = fig2.colorbar(cf, ax=a, shrink=0.8, pad=0.05, orientation='horizontal'); cb.set_label('Deaths per 100,000 population (2020)', fontsize=11)
 plt.savefig(f'{out_dir}SI_mortality_per_capita.jpg', dpi=300, bbox_inches='tight')

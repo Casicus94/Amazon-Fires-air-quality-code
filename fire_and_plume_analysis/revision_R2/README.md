@@ -25,3 +25,10 @@ Fire changes (Fig. 9)
 WRF-Chem evaluation against ACAG and model-bias test (Figs. S9, S11; Test 4)
 - `wrf_vs_acag_maps_R2.py` — Figs. S9 and S11: monthly and annual WRF-Chem PM2.5 (2020) against ACAG and, annual, against the stations, with the same WRF-Chem values as the station evaluation of Fig. S10; colour limits at the 1st–99th percentiles of the land values. Outputs `WRF_vs_ACAG_monthly.pdf`, `WRF_vs_ACAG_sta_yearly.pdf`, `R2_wrf_eval_halved_summary.csv`.
 - `domain_bias_test_R2.py` — Test 4 over the whole domain: fire share of every grid cell corrected with the annual WRF-Chem bias against ACAG, b = PM_ref/C − 1, bias entirely in the non-fire (f(1+b)) or in the fire PM2.5 (f(1+b) − b), all cells or only b > 0. Output `R2_domain_bias_test.csv`.
+- `wrf_monthly_maps_R2.py` — Figs. S26–S27: monthly PM2.5 added by Amazonian and by all South American fires (WRF-Chem 2020), same WRF-Chem values as Figs. 7, S9–S11; non-linear colour levels.
+
+Map style (all maps): colour levels that resolve both the low values far from the sources and the maxima (non-linear where the values span orders of magnitude) and a very faint dotted grid.
+- `hotspot_corr_maps_R2.py` — Fig. 1 (seasonal hotspots), Fig. S3 (annual hotspots), Fig. 3 and Figs. S21–S24 (correlations), from `Diagnostics_Amazon_Objects.ipynb`.
+- `study_area_map_R2.py` — Fig. S1 (study area, WRF-Chem domain, hydrological Amazon Basin), from `Test_model_diff_and_validate_WRF.ipynb`.
+- `../mortality_figures_corrected.py` — Fig. 7 and Fig. S28; WRF-Chem values as in Figs. S9–S11.
+- `plot_plume_maps_freq_weighted_R2.py` — Figs. 2, S12–S18 (S17j with the same WRF-Chem values and the same colour levels as Fig. 2).

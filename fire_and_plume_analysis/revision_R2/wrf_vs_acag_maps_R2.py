@@ -41,6 +41,7 @@ shapefile_path = f'{path}Fire_Amazon/Amazonas.shp'  # Update with your shapefile
 geoms = gpd.read_file(shapefile_path).geometry
 path_sta = f'/Volumes/CasiSSD/Postdoc_MSCA-Bridge/Fires_Amazon/Fire_Amazon/'
 coord = pd.read_csv(f'{path_sta}Station_data/CiudadesLL.csv')
+coord = coord[~coord["Ciudad"].isin(["BuenosAires", "Leticia"])]   # study cities only (notebook cell 9)
 
 # ---- cell 3 (monthly all-fires file only)
 path_data = f'/Volumes/CasiSSD/Postdoc_MSCA-Bridge/Fires_Amazon/Fire_Amazon/WRF_Results/'

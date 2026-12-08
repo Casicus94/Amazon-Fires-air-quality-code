@@ -60,7 +60,7 @@ def features(ax, extent=(-34.5, -82, -53, 13)):
 
 
 def gl(ax, left, bottom):
-    g = ax.gridlines(crs=ccrs.PlateCarree(), draw_labels=True, color='k', alpha=0.5, linestyle='--', linewidth=0.5)
+    g = ax.gridlines(crs=ccrs.PlateCarree(), draw_labels=True, color='grey', alpha=0.3, linestyle=':', linewidth=0.3)  # very faint grid
     g.top_labels = False; g.right_labels = False
     g.left_labels = left; g.bottom_labels = bottom
 
@@ -131,24 +131,25 @@ for col, var, ttl, lev in [(0, 'pm2p5', '(a) PM$_{2.5}$', np.array([0.1, 0.25, 0
     features(ax); gl(ax, col == 0, False); ax.set_title(ttl, loc='left')
     bar = plt.colorbar(im, cax=plt.subplot(gs[1, col:col + 2]), extend='max', orientation='horizontal')
     bar.set_label(r'$\mu$g m$^{-3}$', fontsize=12)
-lev = np.arange(0, 5001, 50)
+lev = np.array([1, 10, 25, 50, 100, 200, 300, 500, 750, 1000, 1500, 2000, 3000, 5000])   # non-linear: hotspot counts are skewed
 for col, h, ttl in [(0, hs_mean_am, '(c) Hotspots Amazon'), (2, hs_mean_sa, '(d) Hotspots South America')]:
     ax = plt.subplot(gs[3, col:col + 2], projection=ccrs.PlateCarree())
     im = ax.contourf(h.longitude, h.latitude, h.where(h > 0), transform=ccrs.PlateCarree(), cmap='Reds',
-                     extend='max', levels=lev)
+                     extend='max', levels=lev, norm=norm(lev))
     c2 = ax.contour(h.longitude, h.latitude, h.where(h > 0), transform=ccrs.PlateCarree(), colors='r',
                     levels=np.arange(0, 5001, 1000), linewidths=0.5)
     ax.clabel(c2, fontsize=8, inline=1, fmt='%1.0f')
     cities(ax); features(ax); gl(ax, col == 0, True); ax.set_title(ttl, loc='left')
 bar = plt.colorbar(im, cax=plt.subplot(gs[4, 0:4]), extend='max', orientation='horizontal')
-bar.set_label('Mean number of Hotspots', fontsize=12); bar.set_ticks(np.arange(0, 5001, 500))
+bar.set_label('Mean number of Hotspots', fontsize=12); bar.set_ticks(lev[::2])
 plt.savefig(OUT + 'Composites_Full_PM_Hotspots_freqw.jpg', bbox_inches='tight', dpi=300); plt.close()
 
 # ---------------- new S17: conditional mean (old Fig. 2), plume days, 2020 comparison with WRF-Chem
 P = F['pm2p5']
 y20_fw = P['fw_year'].sel(year=2020).where(P['days_year'].sel(year=2020) > 0)
 W = R + 'WRF_Results/'
-wrf = lambda f: xr.open_dataset(W + f).PM2_5_DRY.loc['2020-01-01':'2020-12-31'][0]
+SCALE = 0.5   # same processing of the stored WRF-Chem fields as the station evaluation (Fig. S10) and Figs. 7, S9, S11
+wrf = lambda f: SCALE * xr.open_dataset(W + f).PM2_5_DRY.loc['2020-01-01':'2020-12-31'][0]
 ref = wrf('PM2_5_All_fires_active_yearmean.nc')
 am = ref - wrf('PM2_5_No_amazon_fires_yearmean.nc')
 glat, glon = P.latitude.values, P.longitude.values
@@ -175,22 +176,23 @@ print(f'r(2020 freq-weighted, WRF Amazon) = {r20:.2f} (n={x20.size}); r(2013-202
 fig = plt.figure(figsize=(19, 16))
 gs = GridSpec(3, 4, wspace=0.3, hspace=0.28)
 for i, s in enumerate(['DJF', 'MAM', 'JJA', 'SON']):
-    for row, fld, lev, cm, lab in [(0, P['cond_season'], np.arange(0, 100.1, 5), cmap, r'PM$_{2.5}$ ($\mu$g m$^{-3}$)'),
-                                   (1, P['days_season'], np.arange(0, 500.1, 25), cmap, 'Number of plume days (2013–2023)')]:
+    # non-linear levels (one colour per interval) so that the low values are resolved as well as the maxima
+    for row, fld, lev, cm, lab in [(0, P['cond_season'], np.array([5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 100]), cmap, r'PM$_{2.5}$ ($\mu$g m$^{-3}$)'),
+                                   (1, P['days_season'], np.array([1, 5, 10, 20, 30, 50, 75, 100, 150, 200, 300, 400, 500]), cmap, 'Number of plume days (2013–2023)')]:
         ax = fig.add_subplot(gs[row, i], projection=ccrs.PlateCarree())
         t = fld.sel(season=s)
         im = ax.contourf(t.longitude, t.latitude, t.where(t > 0), transform=ccrs.PlateCarree(), cmap=cm,
-                         extend='max', levels=lev)
+                         extend='max', levels=lev, norm=norm(lev))
         cities(ax); features(ax); gl(ax, i == 0, True)
         ax.set_title(f'({"abcdefgh"[row * 4 + i]}) {s}, ' + ('conditional mean' if row == 0 else 'plume days'),
                      loc='left', fontsize=13)
         if i == 3:
             cb = plt.colorbar(im, ax=ax, orientation='vertical', shrink=0.8, pad=0.03); cb.set_label(lab)
-for j, (fld, ttl, lev) in enumerate([(y20_fw, '(i) Plume PM$_{2.5}$, 2020\n(CAMS, frequency-weighted)', np.arange(0, 20.1, 1)),
-                                     (am_g, '(j) Amazonian-fire PM$_{2.5}$, 2020\n(WRF-Chem)', np.arange(0, 40.1, 2))]):
+for j, (fld, ttl, lev) in enumerate([(y20_fw, '(i) Plume PM$_{2.5}$, 2020\n(CAMS, frequency-weighted)', lev_fw['pm2p5']),
+                                     (am_g, '(j) Amazonian-fire PM$_{2.5}$, 2020\n(WRF-Chem)', lev_fw['pm2p5'])]):  # same levels as Fig. 2
     ax = fig.add_subplot(gs[2, j], projection=ccrs.PlateCarree())
     im = ax.contourf(fld.longitude, fld.latitude, fld.where(fld > 0), transform=ccrs.PlateCarree(), cmap=cmap,
-                     extend='max', levels=lev)
+                     extend='max', levels=lev, norm=norm(lev))
     cities(ax); features(ax); gl(ax, j == 0, True); ax.set_title(ttl, loc='left', fontsize=13)
     cb = plt.colorbar(im, ax=ax, orientation='horizontal', shrink=0.85, pad=0.06)
     cb.set_label(r'PM$_{2.5}$ ($\mu$g m$^{-3}$)')
