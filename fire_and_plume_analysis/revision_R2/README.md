@@ -21,3 +21,7 @@ City increase on plume days (Fig. 6, Tables S2–S3)
 
 Fire changes (Fig. 9)
 - `fire_trends_mk_fdr_R2.py` — VIIRS vegetation-fire detections (type 0) per ~0.6° hexagon over South America; Sen slope, Mann–Kendall test, Benjamini–Hochberg FDR (α = 0.10); cells dominated by non-vegetation heat sources excluded; national totals with Sen slope and Mann–Kendall p. Output `Trend_fires_countries_R2.jpg`.
+
+WRF-Chem evaluation against ACAG and model-bias test (Figs. S9, S11; Test 4)
+- `wrf_vs_acag_maps_R2.py` — Figs. S9 and S11: monthly and annual WRF-Chem PM2.5 (2020) against ACAG and, annual, against the stations, with the same WRF-Chem values as the station evaluation of Fig. S10; colour limits at the 1st–99th percentiles of the land values. Outputs `WRF_vs_ACAG_monthly.pdf`, `WRF_vs_ACAG_sta_yearly.pdf`, `R2_wrf_eval_halved_summary.csv`.
+- `domain_bias_test_R2.py` — Test 4 over the whole domain: fire share of every grid cell corrected with the annual WRF-Chem bias against ACAG, b = PM_ref/C − 1, bias entirely in the non-fire (f(1+b)) or in the fire PM2.5 (f(1+b) − b), all cells or only b > 0. Output `R2_domain_bias_test.csv`.
