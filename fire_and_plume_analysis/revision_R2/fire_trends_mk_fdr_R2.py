@@ -14,7 +14,8 @@ Changes with respect to the discussion version (Tendencies_fires_from_csv.ipynb)
     where the type-0 detections are almost only daytime, low-FRP detections that increase every year without a
     fire season (mines, smelters, industrial sites), and the Neuquen basin oil and gas field (37.5-38.5 S,
     68-69.5 W), where 82% of the detections are night-time with a median FRP of 1.2 MW (gas flares);
-  * national totals: least-squares slope (as before) and Mann-Kendall p value.
+  * national totals: Sen slope and Mann-Kendall p value, as for the hexagons (8 Dec 2026: the panels b-i drew the
+    least-squares line before; the least-squares slope is still written to the CSV).
 Outputs (Figures_paper/): Trend_fires_countries_R2.jpg, R2_fire_trends_country.csv, R2_fire_trends_hex.csv,
                           R2_fire_trends_summary.txt
 """
@@ -167,10 +168,11 @@ cr = cty[cty.selection == 'type0'].set_index('country')
 for i, c in enumerate(keep):
     ax = fig.add_subplot(gs[i // 2, i % 2 + 1])
     y = wide0[c].values
-    lr = stats.linregress(YEARS, y)
+    ts = stats.theilslopes(y, YEARS)               # Sen slope and its intercept (median of y - slope*x)
     ax.bar(YEARS, y, edgecolor='k', color='lightsteelblue', linewidth=0.8, width=0.8, alpha=0.9)
-    ax.plot(YEARS, lr.slope * YEARS + lr.intercept, color='darkcyan', ls='--', lw=1.5)
-    ax.text(0.03, 0.95, f"Slope = {cr.loc[c, 'ols_slope']:,.0f} yr$^{{-1}}$\nMK p = {cr.loc[c, 'mk_p']:.3f}",
+    ax.plot(YEARS, ts[0] * YEARS + ts[1], color='darkcyan', ls='--', lw=1.5)
+    print(c, 'Sen slope %.2f, MK p %.4f' % (ts[0], cr.loc[c, 'mk_p']))
+    ax.text(0.03, 0.95, f"Sen slope = {ts[0]:,.0f} yr$^{{-1}}$\nMK p = {cr.loc[c, 'mk_p']:.3f}",
             transform=ax.transAxes, ha='left', va='top', fontsize=8,
             bbox=dict(facecolor='white', edgecolor='none', alpha=0.9, pad=2))
     ax.set_ylim(0, 1.32 * y.max())   # head room for the annotation
