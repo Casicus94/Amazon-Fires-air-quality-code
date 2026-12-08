@@ -111,7 +111,7 @@ nf_sa_pm25_m_fix = nf_sa_pm25_m_fix.assign_coords({
     "lon": (("lat", "lon"), wrf["XLONG"].values),
 })
 
-SCALE = 0.5   # same processing as the station evaluation
+SCALE = 1
 f_act_pm25_m_fix = SCALE * f_act_pm25_m_fix
 nf_ama_pm25_m_fix = SCALE * nf_ama_pm25_m_fix
 nf_sa_pm25_m_fix = SCALE * nf_sa_pm25_m_fix

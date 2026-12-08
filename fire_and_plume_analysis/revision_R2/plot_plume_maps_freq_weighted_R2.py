@@ -148,7 +148,7 @@ plt.savefig(OUT + 'Composites_Full_PM_Hotspots_freqw.jpg', bbox_inches='tight', 
 P = F['pm2p5']
 y20_fw = P['fw_year'].sel(year=2020).where(P['days_year'].sel(year=2020) > 0)
 W = R + 'WRF_Results/'
-SCALE = 0.5   # same processing of the stored WRF-Chem fields as the station evaluation (Fig. S10) and Figs. 7, S9, S11
+SCALE = 1
 wrf = lambda f: SCALE * xr.open_dataset(W + f).PM2_5_DRY.loc['2020-01-01':'2020-12-31'][0]
 ref = wrf('PM2_5_All_fires_active_yearmean.nc')
 am = ref - wrf('PM2_5_No_amazon_fires_yearmean.nc')

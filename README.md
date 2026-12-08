@@ -24,7 +24,8 @@ Required Python packages (non-exhaustive): `numpy`, `pandas`, `xarray`, `scipy`,
 | Fig. 9 (fire changes) | `revision_R2/fire_trends_mk_fdr_R2.py` |
 | Fig. S1 (study area) | `revision_R2/study_area_map_R2.py` |
 | Fig. S2, Figs. S4–S6 (baselines, CAMS evaluation) | `Validation_stations_CAMS.ipynb`, `validation_CAMS_mean_metrics.py` |
-| Figs. S7–S8, S10 (ACAG and WRF-Chem vs stations) | `Test_model_diff_and_validate_WRF.ipynb`, `validation_WRF_ACAG_mean_metrics.py` |
+| Figs. S7–S8 (ACAG vs stations) | `Test_model_diff_and_validate_WRF.ipynb`, `validation_WRF_ACAG_mean_metrics.py` |
+| Fig. S10 (WRF-Chem vs stations) | `revision_R2/wrf_vs_acag_maps_R2.py` |
 | Figs. S9, S11 (WRF-Chem vs ACAG) | `revision_R2/wrf_vs_acag_maps_R2.py` |
 | Fig. S25 (distance of plume onset) | `revision_R1/plume_distance_S25_R1.py` |
 | Figs. S26–S27 (monthly WRF-Chem fire PM2.5) | `revision_R2/wrf_monthly_maps_R2.py` |

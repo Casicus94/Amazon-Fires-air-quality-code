@@ -31,7 +31,7 @@ path = '/Volumes/CasiSSD/Postdoc_MSCA-Bridge/Fires_Amazon/Fire_Amazon/'
 out_dir = f'{path}Figures_paper/'
 geoms = gpd.read_file(f'{path}Amazonas.shp').geometry
 
-SCALE = 0.5   # same processing of the stored WRF-Chem fields as in the station evaluation (Fig. S10) and Figs. S9, S11
+SCALE = 1
 def fix_wrf(ds):
     wrf = SCALE * ds.PM2_5_DRY.loc['2020-01-01':'2020-12-31']
     fixed = wrf.rename({"XTIME": "time", "south_north": "lat", "west_east": "lon"})

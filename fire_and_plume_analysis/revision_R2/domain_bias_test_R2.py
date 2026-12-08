@@ -13,7 +13,7 @@ import numpy as np, pandas as pd, xarray as xr
 from scipy.interpolate import griddata
 
 R = '/Volumes/CasiSSD/Postdoc_MSCA-Bridge/Fires_Amazon/Fire_Amazon/'
-SCALE = 0.5   # same processing of the stored WRF-Chem PM2.5 as in the model evaluation (validation script)
+SCALE = 1
 
 
 def wrf(f):

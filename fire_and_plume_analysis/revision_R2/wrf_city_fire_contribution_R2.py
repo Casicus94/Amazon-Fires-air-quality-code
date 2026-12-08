@@ -7,7 +7,7 @@ R = '/Volumes/CasiSSD/Postdoc_MSCA-Bridge/Fires_Amazon/Fire_Amazon/'
 W = R + 'WRF_Results/'
 co = pd.read_csv(R + 'Station_data/CiudadesLL.csv')
 co = co[~co.Ciudad.isin(['BuenosAires', 'Leticia'])]
-SCALE = 0.5   # same processing of the stored WRF-Chem fields as in the station evaluation
+SCALE = 1
 rows = []
 for var, vname in [('PM2_5', 'PM2_5_DRY'), ('PM10', 'PM10')]:
     def load(s, per):

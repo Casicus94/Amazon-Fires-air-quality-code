@@ -1,9 +1,9 @@
 """Figs. S9 and S11 (WRF-Chem vs ACAG, monthly and annual; WRF-Chem vs stations, annual) with the same
-processing of the stored WRF-Chem PM2.5 as the station evaluation of Fig. S10 (values halved), so that the
+processing of the stored WRF-Chem PM2.5 as the station evaluation of Fig. S10, so that the
 three figures and the domain-wide bias test (domain_bias_test_R2.py) use the same simulated concentrations.
 Code taken from Test_model_diff_and_validate_WRF.ipynb (cells 0, 2, 3, 21-26, 28-29, 31, 33, 37-39).
 Panel d of Fig. S11 now compares the annual WRF-Chem mean with the annual station mean (as Fig. S10).
-Outputs: Figures_paper/WRF_vs_ACAG_monthly.pdf, WRF_vs_ACAG_sta_yearly.pdf, R2_wrf_eval_halved_summary.csv"""
+Outputs: Figures_paper/WRF_vs_ACAG_monthly.pdf, WRF_vs_ACAG_sta_yearly.pdf, R2_wrf_eval_summary.csv"""
 import matplotlib
 matplotlib.use("Agg")
 
@@ -89,7 +89,8 @@ wrf_fixed = wrf_fixed.assign_coords({
 })
 
 # same processing as the station evaluation (Fig. S10)
-wrf_fixed = wrf_fixed / 2
+SCALE = 1
+wrf_fixed = SCALE * wrf_fixed
 
 # ---- cell 23
 def error_3D(M,O,time):
@@ -553,7 +554,7 @@ plt.savefig(f'{path_figs}WRF_vs_ACAG_sta_yearly.pdf', bbox_inches = 'tight', dpi
 import pandas as pd
 summ = pd.DataFrame(var_mat_mon, index=cities, columns=['NMB','RMSE','Rho','FAC2','IOA','MB','HIT','FAR','POC'])
 summ['annual_NMB'] = err_tot_y['PM25'].loc[1].values
-summ.to_csv(f'{path_figs}R2_wrf_eval_halved_summary.csv')
+summ.to_csv(f'{path_figs}R2_wrf_eval_summary.csv')
 print(summ.round(2))
 nmb = nmb_y3D.where(xr_rmse != 0)
 area = np.cos(np.deg2rad(nmb['lat']))
