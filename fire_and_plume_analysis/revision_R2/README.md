@@ -8,6 +8,7 @@ Plume maps (Fig. 2, Figs. S12–S18)
 
 Composites (Fig. 5)
 - `plot_fig5_composites_R2.py` — plume-mean composites around the arrival, 24-h running mean, bootstrap 95 % interval over plumes (5000 resamples), drawn where n ≥ 2. Output `Composites_plume_arrival_R2.jpg`.
+- `fig5_pooled_check_R2.py` — timing of the maximum of the plume mean for each plume, all arrivals pooled (most composites contain few plumes): maximum before the arrival in 62 of 103 plumes vs ≈40 expected from the share of each plume's duration before its arrival. Output `R2_fig5_pooled_check.csv`.
 
 City increase on plume days (Fig. 6, Tables S2–S3)
 - `city_plume_days_vs_clean_days_R2.py` — plume days from CAMS (any 3-hourly step with a plume over the city cell); increase = daily mean (station or CAMS city cell) minus the mean of plume-free days of the same month and year (≥ 5 clean days); relative increase = Σ excess / Σ reference; block bootstrap over month-years. Outputs `R2_city_plume_vs_clean_days*.csv`.
@@ -19,4 +20,4 @@ City increase on plume days (Fig. 6, Tables S2–S3)
 - `wrf_city_fire_contribution_R2.py` — annual, peak-month and Aug–Oct Amazonian-fire PM2.5 (PM10 for Cochabamba) at the cities from the WRF-Chem runs. Output `R2_wrf_city_fire_contribution.csv`.
 
 Fire changes (Fig. 9)
-- `fire_trends_mk_fdr_R2.py` — VIIRS vegetation-fire detections (type 0) per ~0.6° hexagon over South America; Sen slope, Mann–Kendall test, Benjamini–Hochberg FDR (α = 0.10); cells dominated by non-vegetation heat sources excluded; national totals with least-squares slope and Mann–Kendall p. Output `Trend_fires_countries_R2.jpg`.
+- `fire_trends_mk_fdr_R2.py` — VIIRS vegetation-fire detections (type 0) per ~0.6° hexagon over South America; Sen slope, Mann–Kendall test, Benjamini–Hochberg FDR (α = 0.10); cells dominated by non-vegetation heat sources excluded; national totals with Sen slope and Mann–Kendall p. Output `Trend_fires_countries_R2.jpg`.

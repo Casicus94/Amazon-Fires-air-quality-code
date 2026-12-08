@@ -13,6 +13,9 @@ A residual plausibility guard (>300 deaths/100k with >=500 people in the cell) r
 only a few cells at the domain edge (Costa Rica sliver).
 Outputs (Figures_paper): PM25_and_Mortality_2x3.jpg, SI_mortality_per_capita.jpg,
                          mortality_corrected_by_country.csv
+R2 (8 Dec 2026): the per-capita values (SI map, Fig. S28) divide by the 2020 national population of the UN World
+Population Prospects 2024 (Population_WPP2024/), as Table 1; the regridded SEDAC grid overcounts some countries
+(e.g. Colombia 63.2 vs 50.6 M) and is used only to distribute the deaths and as weights within each country.
 """
 import sys
 sys.path.insert(0, '/Volumes/CasiSSD/Postdoc_MSCA-Bridge/Fires_Amazon/Fire_Amazon/Scripts')
@@ -44,6 +47,7 @@ pop = xr.open_dataset(f'{path}Health/SEDAC_2020_lonlat_ncregrid.nc')['pop']
 codes = xr.open_dataset(f'{path}Health/country_codes_lonlat.nc')['UNSD']
 names, ids = read_country_list(f'{path}Health/countries_list.txt')   # UNSD codes
 names = [n.strip() for n in names]
+WPP = pd.read_csv(f'{path}Population_WPP2024/WPP2024_population_2020_study_countries.csv').set_index('LocID').PopTotal.to_dict()
 
 qa_bad = (xr.where(pop > 0, 100000 * mort_dist / pop, 0) > 300) & (pop >= 500)
 mort_qa = mort_dist.where(~qa_bad)
@@ -59,11 +63,12 @@ for name, cid in zip(names, ids):
         continue
     td = float((mort_qa * m).sum())
     pw = float((mort_qa * pop * m).sum() / tp)
-    pc = 100000 * td / tp
+    pop_nat = WPP.get(int(cid), tp)                 # UN WPP 2024 national population where available
+    pc = 100000 * td / pop_nat
     mort_ave = xr.where(m, td, mort_ave); mort_pw = xr.where(m, pw, mort_pw)
     if tp >= 100000:
         mort_pc = xr.where(m, pc, mort_pc)
-        rows.append((name, int(cid), td, tp, pc, pw))
+        rows.append((name, int(cid), td, pop_nat, pc, pw))
 df = pd.DataFrame(rows, columns=['country', 'UNSD', 'attributable_deaths', 'population', 'deaths_per_100k', 'pop_weighted_mortality'])
 df = df.sort_values('pop_weighted_mortality', ascending=False).reset_index(drop=True)
 print(df.to_string(index=False)); df.to_csv(f'{out_dir}mortality_corrected_by_country.csv', index=False)
