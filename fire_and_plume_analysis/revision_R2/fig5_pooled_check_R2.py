@@ -55,3 +55,15 @@ print('Wilcoxon max_before vs arrival p = %.2g' % stats.wilcoxon(h.max_before, h
 for sea, g in d.groupby('season'):
     print(sea, len(g), 'max before arrival: %d' % (g.lag_of_max < 0).sum(), 'median lag %.1f' % g.lag_of_max.median())
 print('pm10 (Cochabamba):', (d[d['var'] == 'pm10'].lag_of_max < 0).sum(), 'of', (d['var'] == 'pm10').sum())
+
+# Null expectation of Sect. 3.3.2 ("about 40 would be expected if the maximum occurred at a random time"):
+# if the maximum fell at a random time step, plume i would have its maximum before the arrival with probability
+# f_i = fraction of its duration before the arrival; the expected count is sum(f_i) and the observed count is
+# tested against this Poisson-binomial null by Monte Carlo (and normal approximation).
+f = d.days_before / (d.days_before + d.days_after)
+n_obs = int((d.lag_of_max < 0).sum())
+sims = (np.random.default_rng(1).random((10**6, len(f))) < f.values).sum(1)
+print('mean fraction of the duration before the arrival: %.2f; expected count %.1f; observed %d; '
+      'Monte Carlo p = %.1g (0 of 1e6 -> p < 1e-6); normal approx. p = %.1g'
+      % (f.mean(), f.sum(), n_obs, (sims >= n_obs).mean(),
+         stats.norm.sf((n_obs - 0.5 - f.sum()) / np.sqrt((f * (1 - f)).sum()))))
